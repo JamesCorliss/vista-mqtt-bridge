@@ -1,0 +1,10 @@
+{
+  "serial_port": "COM3",
+  "mqtt_host": "HA_IP_ADDRESS",
+  "mqtt_port": 1883,
+  "mqtt_username": "vista_bridge",
+  "mqtt_password": "CHANGE_ME",
+  "topic_prefix": "vista_local",
+  "discovery_prefix": "homeassistant",
+  "user_id": "02"
+}

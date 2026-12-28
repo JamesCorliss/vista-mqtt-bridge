@@ -1,0 +1,34 @@
+{
+  "1": {
+    "name": "Front Door",
+    "device_class": "door"
+  },
+  "2": {
+    "name": "Hall Motion",
+    "device_class": "motion"
+  },
+  "3": {
+    "name": "Garage Door",
+    "device_class": "garage_door"
+  },
+  "4": {
+    "name": "Smoke Detector",
+    "device_class": "smoke"
+  },
+  "5": {
+    "name": "CO Detector",
+    "device_class": "carbon_monoxide"
+  },
+  "6": {
+    "name": "Water Leak",
+    "device_class": "moisture"
+  },
+  "7": {
+    "name": "High Temperature",
+    "device_class": "heat"
+  },
+  "8": {
+    "name": "Low Temperature",
+    "device_class": "cold"
+  }
+}
