@@ -10,7 +10,7 @@ This project started out of frustration with Home Assistant losing access to Hon
 
 A Windows PC running the Python bridge acts as the intermediary between the VISTA alarm panel's RS-232 interface and the Home Assistant server, communicating through MQTT. This is much faster than polling the cloud, and it makes real-time use of alarm sensors possible in automations.
 
-AI was extremely helpful throughout much of the development process, particularly in decoding the panel's communications protocol and implementing MQTT discovery. Unfortunately, when I reached the implementation of the Arm and Disarm commands, ChatGPT 6.2 became considerably less helpful and began talking in circles. I'll try Claude code next time.
+AI was extremely helpful throughout much of the development process, particularly in decoding the panel's communications protocol and implementing MQTT discovery. Unfortunately, when I reached the implementation of the Arm and Disarm commands, ChatGPT 6.2 became considerably less helpful and began talking in circles. Version 0.6.1 was created with the help of Claude.
 
 ## Features
 
