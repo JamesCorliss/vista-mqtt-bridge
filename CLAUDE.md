@@ -66,4 +66,3 @@ Tested only in simulation: fixes 1-3.
 - [ ] Make `--replay` read the bridge's own `RX` log lines
 - [ ] Fix the example checksum in the `build_frame` docstring (`ah02123400` gives `36`, not `33`)
 - [ ] Split `main()` into serial, panel and MQTT parts, with automated tests using a simulated panel
-- [ ] README: merge the two introductions and resolve the license note

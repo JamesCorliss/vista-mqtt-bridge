@@ -1,10 +1,32 @@
-## Project Background
+# Vista MQTT Bridge
+
+Local Python bridge for Honeywell Vista-128BPT security panels and Home Assistant, using RS-232 and MQTT discovery. No cloud service is needed.
+
+**v0.6.1-beta**. Community project, not affiliated with Honeywell or Resideo.
+
+## Project background
 
 This project started out of frustration with Home Assistant losing access to Honeywell's Total Connect cloud service. I wanted a solution that operated entirely locally, without dependence on an external cloud service. This project accomplishes that.
 
-A Windows PC running the Python bridge acts as the intermediary between the VISTA alarm panel's RS-232 interface and the Home Assistant server, communicating through MQTT. Much faster than polling the cloud. It makes real time use of alarm sensors possable in automations.
+A Windows PC running the Python bridge acts as the intermediary between the VISTA alarm panel's RS-232 interface and the Home Assistant server, communicating through MQTT. This is much faster than polling the cloud, and it makes real-time use of alarm sensors possible in automations.
 
 AI was extremely helpful throughout much of the development process, particularly in decoding the panel's communications protocol and implementing MQTT discovery. Unfortunately, when I reached the implementation of the Arm and Disarm commands, ChatGPT 6.2 became considerably less helpful and began talking in circles. I'll try Claude code next time.
+
+## Features
+
+- Real-time zone conditions
+- Partition 1 arming status and readiness
+- Native Home Assistant alarm keypad for Arm Stay, Arm Away and Disarm, with the PIN checked by the panel
+- Compass serial-port release
+- User labels and rotating logs
+
+## Compatibility and limits
+
+- Tested by the author on a Vista-128BPT-12 with Windows and Home Assistant Mosquitto. Other panels, partitions and operating systems are unverified.
+- The initial zone snapshot covers zones 1–64.
+- This is not a complete alarm or event reporting system. Home Assistant does not show when the alarm has been triggered.
+
+See [SECURITY.md](SECURITY.md) for known limitations before enabling control.
 
 ## Disclaimer
 
@@ -14,13 +36,7 @@ My installation is not UL-listed, and I do not rely on this integration for secu
 
 I am making this project available in the hope that others will find it useful, improve upon it, and retain local control of equipment they already own.
 
-Review the code, understand its limitations, and thoroughly test it in your own environment before committing to its use.# Vista MQTT Bridge
-
-Local Python bridge for Honeywell Vista-128BPT security panels and Home Assistant MQTT discovery. **v0.6.1-beta**. Community project, not affiliated with Honeywell or Resideo.
-
-## Features and compatibility
-
-Zone conditions, partition 1 arming status and readiness, native HA alarm keypad with panel-side PIN validation, Compass serial-port release, user labels and rotating logs. Tested by the author on a Vista-128BPT-12 with Windows and Home Assistant Mosquitto. Other panels, partitions and operating systems are unverified. Initial zone snapshot covers zones 1–64; this is not a complete alarm/event reporting system.
+Review the code, understand its limitations, and thoroughly test it in your own environment before committing to its use.
 
 ## Vista panel programming
 
@@ -72,4 +88,4 @@ Check serial-port ownership, panel settings, broker credentials, MQTT discovery 
 
 ## License
 
-MIT, subject to the copyright holder confirming rights to distribute the supplied source.
+[MIT](LICENSE). You are free to use, change, share and sell this software, as long as you keep the copyright and license notice with it.
