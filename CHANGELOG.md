@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Replace the example dashboard with a tile layout: active safety sensors first, a door summary, and a separate maintenance view.
+
 ## 0.6.1-beta
 
 - Drop queued arm/disarm commands when the serial connection is lost, expire them after 5 seconds, and reject them while panel communication is down.

@@ -74,7 +74,7 @@ Edit the local files: set the serial port, broker address and credentials; repla
 .\.venv\Scripts\python.exe vista_bridge.py
 ```
 
-Check the MQTT integration for Vista Local entities and compare reported conditions with the physical keypad. Use the example dashboard in `examples/dashboard.yaml` via the HA raw dashboard editor; adjust entity IDs to match your actual registry. Example zones are fictional. The dashboard is an untested adaptation of the author's working layout.
+Check the MQTT integration for Vista Local entities and compare reported conditions with the physical keypad. Use the example dashboard in `examples/dashboard.yaml` via the HA raw dashboard editor; adjust entity IDs to match your actual registry. Example zones are fictional. The dashboard uses only built-in cards. The author runs the same layout with a different set of zones; the example itself has not been loaded in Home Assistant.
 
 For unattended startup, use Windows Task Scheduler with a startup trigger (e.g. 30-second delay), the full path to the virtual environment Python executable, `vista_bridge.py` as the argument, and the repository directory as Start in. Run only one bridge instance. Confirm that it starts after reboot.
 

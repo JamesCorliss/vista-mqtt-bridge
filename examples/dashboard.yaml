@@ -1,109 +1,369 @@
+# Example Home Assistant dashboard for Vista MQTT Bridge.
+# Uses only built-in cards. The zones match zones.example.json and are fictional.
+#
+# To use it: create a new dashboard, open its raw configuration editor and paste this in.
+# Then change the zone numbers and names to match your zones.json, everywhere they appear.
+# Check the entity IDs in Home Assistant: installations made before v0.6.1 may use
+# zone names instead, such as binary_sensor.vista_local_front_door.
 title: Vista Security
 views:
 - title: Vista Security
   path: vista-security
+  icon: mdi:shield-home
   type: sections
   max_columns: 3
   sections:
   - type: grid
     column_span: 3
+    visibility:
+    - condition: or
+      conditions:
+      - condition: state
+        entity: binary_sensor.vista_local_zone_004
+        state: 'on'
+      - condition: state
+        entity: binary_sensor.vista_local_zone_005
+        state: 'on'
+      - condition: state
+        entity: binary_sensor.vista_local_zone_006
+        state: 'on'
+      - condition: state
+        entity: binary_sensor.vista_local_zone_007
+        state: 'on'
+      - condition: state
+        entity: binary_sensor.vista_local_zone_008
+        state: 'on'
     cards:
+    - type: heading
+      heading: Needs attention
+      heading_style: title
+      icon: mdi:alert
     - type: tile
-      entity: sensor.vista_local_panel_status
+      entity: binary_sensor.vista_local_zone_004
+      name: Smoke Detector
+      color: red
+      grid_options:
+        columns: 12
+      state_content:
+      - state
+      - last_changed
+      visibility:
+      - condition: state
+        entity: binary_sensor.vista_local_zone_004
+        state: 'on'
     - type: tile
-      entity: binary_sensor.vista_local_panel_ready
+      entity: binary_sensor.vista_local_zone_005
+      name: CO Detector
+      color: red
+      grid_options:
+        columns: 12
+      state_content:
+      - state
+      - last_changed
+      visibility:
+      - condition: state
+        entity: binary_sensor.vista_local_zone_005
+        state: 'on'
+    - type: tile
+      entity: binary_sensor.vista_local_zone_006
+      name: Water Leak
+      color: red
+      grid_options:
+        columns: 12
+      state_content:
+      - state
+      - last_changed
+      visibility:
+      - condition: state
+        entity: binary_sensor.vista_local_zone_006
+        state: 'on'
+    - type: tile
+      entity: binary_sensor.vista_local_zone_007
+      name: High Temperature
+      color: red
+      grid_options:
+        columns: 12
+      state_content:
+      - state
+      - last_changed
+      visibility:
+      - condition: state
+        entity: binary_sensor.vista_local_zone_007
+        state: 'on'
+    - type: tile
+      entity: binary_sensor.vista_local_zone_008
+      name: Low Temperature
+      color: red
+      grid_options:
+        columns: 12
+      state_content:
+      - state
+      - last_changed
+      visibility:
+      - condition: state
+        entity: binary_sensor.vista_local_zone_008
+        state: 'on'
+  - type: grid
+    column_span: 3
+    visibility:
+    - condition: state
+      entity: binary_sensor.vista_local_panel_communication
+      state_not: 'on'
+    cards:
     - type: tile
       entity: binary_sensor.vista_local_panel_communication
+      name: Panel communication is down
+      icon: mdi:lan-disconnect
+      color: red
+      grid_options:
+        columns: full
+  - type: grid
+    column_span: 1
+    cards:
+    - type: heading
+      heading: Alarm
+      heading_style: title
+      icon: mdi:shield-home
     - type: tile
       entity: alarm_control_panel.vista_local_vista_alarm_panel
+      name: Vista Alarm
+      state_content:
+      - state
+      - last_changed
+      features:
+      - type: alarm-modes
+        modes:
+        - armed_home
+        - armed_away
+        - disarmed
+      grid_options:
+        columns: full
     - type: tile
-      entity: switch.vista_local_release_com_port_for_compass
+      entity: sensor.vista_local_panel_status
+      name: Panel
+      icon: mdi:shield-home
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: binary_sensor.vista_local_panel_ready
+      name: Ready to arm
+      icon: mdi:shield-check
+      color: green
+      grid_options:
+        columns: 6
+    - type: markdown
+      content: |
+        {% set doors = {'binary_sensor.vista_local_zone_001': 'Front Door', 'binary_sensor.vista_local_zone_003': 'Garage Door'} %}
+        {% set ns = namespace(open=[], unknown=0) %}
+        {% for id, name in doors.items() %}
+        {% if is_state(id, 'on') %}{% set ns.open = ns.open + [name] %}
+        {% elif not is_state(id, 'off') %}{% set ns.unknown = ns.unknown + 1 %}{% endif %}
+        {% endfor %}
+        {% if not is_state('binary_sensor.vista_local_panel_communication', 'on') %}
+        **Not confirmed.** The bridge is not talking to the panel. Check the keypad.
+        {% else %}
+        {% if ns.open %}**Open:** {{ ns.open | join(', ') }}{% elif ns.unknown == 0 %}**All {{ doors | length }} doors closed**{% endif %}
+        {% if ns.unknown %}
+
+        **{{ ns.unknown }} door(s) not reported yet**{% endif %}
+        {% endif %}
+      grid_options:
+        columns: full
   - type: grid
     column_span: 1
     cards:
-    - type: entities
-      title: Security
-      entities:
-      - binary_sensor.vista_local_front_door
-      - binary_sensor.vista_local_hall_motion
-      - binary_sensor.vista_local_garage_door
-      show_header_toggle: false
-      state_color: true
+    - type: heading
+      heading: Doors
+      heading_style: title
+      icon: mdi:home
+    - type: tile
+      entity: binary_sensor.vista_local_zone_001
+      name: Front Door
+      color: amber
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: binary_sensor.vista_local_zone_003
+      name: Garage Door
+      color: amber
+      grid_options:
+        columns: 6
   - type: grid
     column_span: 1
     cards:
-    - type: entities
-      title: Fire and CO
-      entities:
-      - binary_sensor.vista_local_smoke_detector
-      - binary_sensor.vista_local_co_detector
-      show_header_toggle: false
-      state_color: true
+    - type: heading
+      heading: Fire and carbon monoxide
+      heading_style: title
+      icon: mdi:fire
+    - type: tile
+      entity: binary_sensor.vista_local_zone_004
+      name: Smoke Detector
+      color: red
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: binary_sensor.vista_local_zone_005
+      name: CO Detector
+      color: red
+      grid_options:
+        columns: 6
   - type: grid
     column_span: 1
     cards:
-    - type: entities
-      title: Environmental
-      entities:
-      - binary_sensor.vista_local_water_leak
-      - binary_sensor.vista_local_high_temperature
-      - binary_sensor.vista_local_low_temperature
-      show_header_toggle: false
-      state_color: true
+    - type: heading
+      heading: Water leaks
+      heading_style: title
+      icon: mdi:water-alert
+    - type: tile
+      entity: binary_sensor.vista_local_zone_006
+      name: Water Leak
+      color: red
+      grid_options:
+        columns: 6
+  - type: grid
+    column_span: 1
+    cards:
+    - type: heading
+      heading: Temperature
+      heading_style: title
+      icon: mdi:thermometer-alert
+    - type: tile
+      entity: binary_sensor.vista_local_zone_007
+      name: High Temperature
+      color: red
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: binary_sensor.vista_local_zone_008
+      name: Low Temperature
+      color: red
+      grid_options:
+        columns: 6
+    - type: heading
+      heading: Motion
+      heading_style: title
+      icon: mdi:motion-sensor
+    - type: tile
+      entity: binary_sensor.vista_local_zone_002
+      name: Hall Motion
+      color: blue
+      grid_options:
+        columns: 6
   - type: grid
     column_span: 3
     cards:
     - type: entity-filter
       entities:
-      - binary_sensor.vista_local_front_door
-      - binary_sensor.vista_local_hall_motion
-      - binary_sensor.vista_local_garage_door
-      - binary_sensor.vista_local_smoke_detector
-      - binary_sensor.vista_local_co_detector
-      - binary_sensor.vista_local_water_leak
-      - binary_sensor.vista_local_high_temperature
-      - binary_sensor.vista_local_low_temperature
+      - entity: binary_sensor.vista_local_zone_001
+        name: Front Door
+      - entity: binary_sensor.vista_local_zone_003
+        name: Garage Door
+      - entity: binary_sensor.vista_local_zone_002
+        name: Hall Motion
+      - entity: binary_sensor.vista_local_zone_004
+        name: Smoke Detector
+      - entity: binary_sensor.vista_local_zone_005
+        name: CO Detector
+      - entity: binary_sensor.vista_local_zone_006
+        name: Water Leak
+      - entity: binary_sensor.vista_local_zone_007
+        name: High Temperature
+      - entity: binary_sensor.vista_local_zone_008
+        name: Low Temperature
       state_filter:
-      - 'on'
+      - unavailable
+      - unknown
       show_empty: false
       card:
         type: entities
-        title: Active zones
-    - type: entity-filter
+        title: Not reporting
+        show_header_toggle: false
+      grid_options:
+        columns: full
+      visibility:
+      - condition: state
+        entity: binary_sensor.vista_local_panel_communication
+        state: 'on'
+  - type: grid
+    column_span: 3
+    cards:
+    - type: heading
+      heading: Last 24 hours
+      heading_style: title
+      icon: mdi:history
+    - type: logbook
+      hours_to_show: 24
       entities:
       - sensor.vista_local_panel_status
-      - binary_sensor.vista_local_panel_ready
       - binary_sensor.vista_local_panel_communication
-      - binary_sensor.vista_local_front_door
-      - binary_sensor.vista_local_hall_motion
-      - binary_sensor.vista_local_garage_door
-      - binary_sensor.vista_local_smoke_detector
-      - binary_sensor.vista_local_co_detector
-      - binary_sensor.vista_local_water_leak
-      - binary_sensor.vista_local_high_temperature
-      - binary_sensor.vista_local_low_temperature
-      state_filter:
-      - unknown
-      - unavailable
-      show_empty: false
-      card:
-        type: entities
-        title: Unknown or unavailable
+      - binary_sensor.vista_local_zone_001
+      - binary_sensor.vista_local_zone_003
+      - binary_sensor.vista_local_zone_004
+      - binary_sensor.vista_local_zone_005
+      - binary_sensor.vista_local_zone_006
+      - binary_sensor.vista_local_zone_007
+      - binary_sensor.vista_local_zone_008
+      grid_options:
+        columns: full
+- title: Maintenance
+  path: vista-maintenance
+  icon: mdi:wrench
+  type: sections
+  max_columns: 3
+  sections:
   - type: grid
-    column_span: 3
+    column_span: 1
     cards:
+    - type: heading
+      heading: Serial port
+      heading_style: title
+      icon: mdi:serial-port
+    - type: tile
+      entity: switch.vista_local_release_com_port_for_compass
+      name: Release port for Compass
+      color: orange
+      tap_action:
+        action: toggle
+        confirmation:
+          text: Change who controls the panel serial port? While it is released, Home Assistant cannot see or control the alarm.
+      icon_tap_action:
+        action: toggle
+        confirmation:
+          text: Change who controls the panel serial port? While it is released, Home Assistant cannot see or control the alarm.
+      grid_options:
+        columns: full
+    - type: tile
+      entity: binary_sensor.vista_local_panel_communication
+      name: Panel communication
+      icon: mdi:lan-connect
+      color: green
+      grid_options:
+        columns: full
+    - type: markdown
+      content: Wait until the bridge log says the port is closing before you open Compass. Close Compass before you turn this off.
+      grid_options:
+        columns: full
+  - type: grid
+    column_span: 2
+    cards:
+    - type: heading
+      heading: Everything, including motion
+      heading_style: title
+      icon: mdi:history
     - type: logbook
-      title: 24-hour event history
       hours_to_show: 24
       entities:
       - sensor.vista_local_panel_status
       - binary_sensor.vista_local_panel_ready
       - binary_sensor.vista_local_panel_communication
-      - binary_sensor.vista_local_front_door
-      - binary_sensor.vista_local_hall_motion
-      - binary_sensor.vista_local_garage_door
-      - binary_sensor.vista_local_smoke_detector
-      - binary_sensor.vista_local_co_detector
-      - binary_sensor.vista_local_water_leak
-      - binary_sensor.vista_local_high_temperature
-      - binary_sensor.vista_local_low_temperature
+      - switch.vista_local_release_com_port_for_compass
+      - binary_sensor.vista_local_zone_001
+      - binary_sensor.vista_local_zone_003
+      - binary_sensor.vista_local_zone_002
+      - binary_sensor.vista_local_zone_004
+      - binary_sensor.vista_local_zone_005
+      - binary_sensor.vista_local_zone_006
+      - binary_sensor.vista_local_zone_007
+      - binary_sensor.vista_local_zone_008
+      grid_options:
+        columns: full
