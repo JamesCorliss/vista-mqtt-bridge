@@ -2,9 +2,9 @@
 
 This project started out of frustration with Home Assistant losing access to Honeywell's Total Connect cloud service. I wanted a solution that operated entirely locally, without dependence on an external cloud service. This project accomplishes that.
 
-A Windows PC running the Python bridge acts as the intermediary between the VISTA alarm panel's RS-232 interface and the Home Assistant server, communicating through MQTT. Much faster than polling the cloud.
+A Windows PC running the Python bridge acts as the intermediary between the VISTA alarm panel's RS-232 interface and the Home Assistant server, communicating through MQTT. Much faster than polling the cloud. It makes real time use of alarm sensors possable in automations.
 
-AI was extremely helpful throughout much of the development process, particularly in decoding the panel's communications protocol and implementing MQTT discovery. Unfortunately, when I reached the implementation of the Arm and Disarm commands, ChatGPT 6.2 became considerably less helpful and began talking in circles.
+AI was extremely helpful throughout much of the development process, particularly in decoding the panel's communications protocol and implementing MQTT discovery. Unfortunately, when I reached the implementation of the Arm and Disarm commands, ChatGPT 6.2 became considerably less helpful and began talking in circles. I'll try Claude code next time.
 
 ## Disclaimer
 
