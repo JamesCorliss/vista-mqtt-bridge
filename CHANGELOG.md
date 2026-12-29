@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.1-beta
+
+- Drop queued arm/disarm commands when the serial connection is lost, expire them after 5 seconds, and reject them while panel communication is down.
+- Ignore retained arm/disarm messages.
+- Report unrecognized panel states as unknown instead of disarmed.
+- Decode event `07` as Armed Away, so keypad arming shows without waiting for the next poll.
+- Replace the deprecated `object_id` discovery option with `default_entity_id`.
+- Add `.gitignore` for local configuration and logs, and `CLAUDE.md` project notes.
+
+Arm Stay, Arm Away, Disarm and Compass release were tested on a VISTA-128BPT. The first three fixes were tested only against a simulated panel.
+
 ## 0.6.0-beta
 
 - Package the author's working v0.6 source unchanged.
