@@ -16,7 +16,7 @@ I am making this project available in the hope that others will find it useful, 
 
 Review the code, understand its limitations, and thoroughly test it in your own environment before committing to its use.# Vista MQTT Bridge
 
-Local Python bridge for Honeywell Vista-128BPT security panels and Home Assistant MQTT discovery. **v0.6.0-beta**. Community project, not affiliated with Honeywell or Resideo.
+Local Python bridge for Honeywell Vista-128BPT security panels and Home Assistant MQTT discovery. **v0.6.1-beta**. Community project, not affiliated with Honeywell or Resideo.
 
 ## Features and compatibility
 

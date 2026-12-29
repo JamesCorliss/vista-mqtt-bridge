@@ -1,0 +1,9 @@
+config.json
+zones.json
+users.json
+*.log
+*.log.*
+.venv/
+__pycache__/
+*.pyc
+.env

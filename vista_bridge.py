@@ -1,4 +1,4 @@
-"""Vista MQTT bridge v0.6. Full v0.3 status monitoring + HA Alarm REMOTE_CODE keypad + Compass COM port release."""
+"""Vista MQTT bridge v0.6.1. Full v0.3 status monitoring + HA Alarm REMOTE_CODE keypad + Compass COM port release."""
 import argparse, ast, json, logging, re, time, threading
 from collections import deque
 from pathlib import Path
@@ -6,6 +6,7 @@ from logging.handlers import RotatingFileHandler
 from datetime import datetime
 
 ROOT = Path(__file__).resolve().parent
+COMMAND_MAX_AGE = 5  # seconds; an arm/disarm request older than this is dropped, never sent late
 
 
 def validate(raw):
@@ -41,7 +42,7 @@ def arming(code):
         "N": ("Disarmed", "OFF", "disarmed"),
         "H": ("Armed Stay", "None", "armed_home"),
         "A": ("Armed Away", "None", "armed_away"),
-    }.get(code, ("Unknown (" + code + ")", "None", "disarmed"))
+    }.get(code, ("Unknown (" + code + ")", "None", "None"))
 
 
 def snapshot(raw):
@@ -123,7 +124,7 @@ def main():
     healthy = False
     compass_release = False
     panel = "Unknown"
-    ha_alarm_state = "disarmed"
+    ha_alarm_state = "None"  # HA shows "None" as unknown; never assume disarmed
     ready = "None"
 
     logging.basicConfig(
@@ -150,6 +151,12 @@ def main():
         'model': 'Vista-128BPT'
     }
 
+    def drop_queued(why):
+        # Call with lock held.
+        if tx_queue:
+            logging.warning('Dropped %d unsent alarm command(s): %s', len(tx_queue), why)
+            tx_queue.clear()
+
     def pub(topic, value, retain=True):
         client.publish(topic, value, qos=1, retain=retain)
 
@@ -163,7 +170,7 @@ def main():
             pub(f'{discovery}/binary_sensor/{uid}/config', json.dumps({
                 'name': info['name'],
                 'unique_id': uid,
-                'object_id': uid,
+                'default_entity_id': 'binary_sensor.' + uid,
                 'state_topic': topic,
                 'payload_on': 'ON',
                 'payload_off': 'OFF',
@@ -270,8 +277,16 @@ def main():
                 pub(base + '/compass_release/state', 'ON' if compass_release else 'OFF')
 
             elif topic == base + '/alarm/set':
+                if msg.retain:
+                    logging.warning('Ignored retained alarm command; clear the retained message on %s', topic)
+                    return
+
                 if compass_release:
                     logging.warning('Ignored alarm command while COM port is released for Compass')
+                    return
+
+                if not (serial_open and healthy):
+                    logging.warning('Rejected alarm command: panel communication is down')
                     return
 
                 try:
@@ -292,7 +307,7 @@ def main():
 
                 # Build frame: <verb><2-digit user_id><4-digit pin>00 -> e.g. ah02123400
                 frame = build_frame(f"{ACTION_VERBS[action]}{user_id}{pin}00")
-                tx_queue.append((action, frame))
+                tx_queue.append((action, frame, time.monotonic()))
                 # Never log the PIN or raw frame
                 logging.info('Queued panel command: %s (user %s)', action, user_id)
 
@@ -325,6 +340,7 @@ def main():
                         healthy = False
                         panel = 'Unknown'
                         ready = 'None'
+                        ha_alarm_state = 'None'
                         if client.is_connected():
                             sync()
 
@@ -393,10 +409,12 @@ def main():
                                                 sync()
 
                                     elif kind == b'nq':
-                                        if len(data) == 19 and data[:2] in (b'B7', b'08') and data[2:5] == b'000' and data[8:9] == b'1':
+                                        if len(data) == 19 and data[:2] in (b'B7', b'07', b'08') and data[2:5] == b'000' and data[8:9] == b'1':
                                             user = data[5:8].decode()
                                             if data[:2] == b'B7':
                                                 panel, ha_alarm_state = 'Armed Stay', 'armed_home'
+                                            elif data[:2] == b'07':
+                                                panel, ha_alarm_state = 'Armed Away', 'armed_away'
                                             else:
                                                 panel, ha_alarm_state = 'Disarmed', 'disarmed'
                                             ready = 'None'
@@ -433,10 +451,14 @@ def main():
                         if not pending:
                             cmd_item = None
                             with lock:
-                                if tx_queue:
-                                    cmd_item = tx_queue.popleft()
+                                while tx_queue and cmd_item is None:
+                                    item = tx_queue.popleft()
+                                    if now - item[2] > COMMAND_MAX_AGE:
+                                        logging.warning('Dropped expired %s command', item[0])
+                                    else:
+                                        cmd_item = item
                             if cmd_item:
-                                cmd_name, cmd_bytes = cmd_item
+                                cmd_name, cmd_bytes, _ = cmd_item
                                 logging.info('TX %s command (user %s)', cmd_name, user_id)
                                 ser.write(cmd_bytes)
                                 pending = 'cmd'
@@ -451,6 +473,7 @@ def main():
                 with lock:
                     serial_open = False
                     healthy = False
+                    drop_queued('serial port closed')
                     if client.is_connected():
                         pub(base + '/availability', 'offline')
 
@@ -462,6 +485,8 @@ def main():
                     attrs.clear()
                     panel = "Unknown"
                     ready = "None"
+                    ha_alarm_state = "None"
+                    drop_queued('serial connection lost')
                     if client.is_connected():
                         pub(base + '/availability', 'offline')
                 logging.warning('Serial error: %s; retry in 5 seconds', e)
